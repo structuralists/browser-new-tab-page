@@ -1,24 +1,50 @@
 import { listFolders, topLevelFolders } from "./bookmarks.js";
 import { THEMES } from "./photos.js";
 
-/** Wires up the settings panel. `onChange(settings, name)` runs after each edit. */
-export function setupSettings({ dialog, openButton, settings, onChange, getPhotoError }) {
-  const form = dialog.querySelector("form");
-  const status = dialog.querySelector("#key-status");
+const PHOTO_SETTINGS = ["accessKey", "theme", "search"];
+
+function choice(name, value, text) {
+  const label = document.createElement("label");
+  const input = Object.assign(document.createElement("input"), { type: "radio", name, value });
+  const span = Object.assign(document.createElement("span"), { textContent: text });
+  label.append(input, span);
+  return label;
+}
+
+/**
+ * Wires up the settings popover. `onChange(settings, name)` runs after each edit, and
+ * `getPhotoState()` returns the photo queue, whose `error` and `badKey` are shown here.
+ */
+export function setupSettings({ popover, settings, onChange, getPhotoState }) {
+  const form = popover.querySelector("form");
+  const part = (name) => popover.querySelector(`[data-part="${name}"]`);
+  part("theme-choices").replaceChildren(
+    ...Object.entries(THEMES).map(([id, { label }]) => choice("theme", id, label)),
+  );
   const { accessKey, theme, search, rotate, hourFormat, bookmarkFolder } = form.elements;
 
-  theme.replaceChildren(...Object.entries(THEMES).map(([id, { label }]) => new Option(label, id)));
+  let editingKey = false;
 
-  function showStatus(text, kind = "") {
-    status.textContent = text;
-    status.dataset.kind = kind;
+  function showStatus(text, isError = false) {
+    part("status").textContent = text;
+    part("status").classList.toggle("error", isError);
   }
 
+  /** Shows the controls that apply right now: a key first, then themes once it works. */
   function sync() {
     const hasKey = Boolean(settings.accessKey);
-    theme.disabled = !hasKey;
-    dialog.querySelector("#theme-hint").hidden = hasKey;
-    dialog.querySelector("#search-row").hidden = !hasKey || theme.value !== "search";
+    const works = hasKey && !getPhotoState()?.badKey;
+    part("key-entry").hidden = works && !editingKey;
+    part("key-intro").hidden = hasKey;
+    part("key-saved").hidden = !works || editingKey;
+    part("theme").hidden = !works;
+    part("search").hidden = theme.value !== "search";
+  }
+
+  function showPhotoResult() {
+    const error = settings.accessKey && getPhotoState()?.error;
+    showStatus(error || "", Boolean(error));
+    sync();
   }
 
   async function fillFolders() {
@@ -32,40 +58,54 @@ export function setupSettings({ dialog, openButton, settings, onChange, getPhoto
     if (bookmarkFolder.selectedIndex < 0) bookmarkFolder.value = "bar";
   }
 
-  openButton.addEventListener("click", async () => {
+  popover.addEventListener("beforetoggle", (event) => {
+    if (event.newState === "closed") {
+      // Clicking away should save a half-finished edit, and leaving a field does that.
+      if (document.activeElement?.matches("#settings input")) document.activeElement.blur();
+      return;
+    }
+    editingKey = false;
     accessKey.value = settings.accessKey;
     theme.value = settings.theme;
     search.value = settings.search;
     rotate.value = settings.rotate;
     hourFormat.value = settings.hourFormat;
-    const error = settings.accessKey && getPhotoError();
-    showStatus(error || "", error ? "error" : "");
-    sync();
-    dialog.showModal();
-    await fillFolders();
+    showPhotoResult();
+    fillFolders();
   });
+
+  let latestEdit = 0;
 
   form.addEventListener("change", async ({ target }) => {
-    settings[target.name] = target.value.trim();
-    sync();
-    const affectsPhotos = ["accessKey", "theme", "search"].includes(target.name);
-    if (affectsPhotos && settings.accessKey) showStatus("Loading photos…");
-    await onChange(settings, target.name);
-    if (!affectsPhotos) return;
-    const error = settings.accessKey && getPhotoError();
-    if (error) showStatus(error, "error");
-    else showStatus(settings.accessKey ? "Connected to Unsplash." : "", "ok");
+    const { name } = target;
+    settings[name] = target.value.trim();
+    if (!PHOTO_SETTINGS.includes(name)) return onChange(settings, name);
+
+    const edit = ++latestEdit;
+    // Picking "Search" does nothing until there are words to search for.
+    const waiting = name === "theme" && settings.theme === "search" && !settings.search;
+    if (waiting) {
+      sync();
+      search.focus();
+      return;
+    }
+    if (settings.accessKey) showStatus("Loading photos…");
+    await onChange(settings, name);
+    if (edit !== latestEdit) return;
+    if (name === "accessKey") editingKey = false;
+    showPhotoResult();
   });
 
-  // Enter in a text field saves it and keeps the panel open.
+  part("change-key").addEventListener("click", () => {
+    editingKey = true;
+    sync();
+    accessKey.focus();
+    accessKey.select();
+  });
+
+  // Enter in a text field saves it and keeps the popover open.
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && event.target.matches("input")) event.target.blur();
-  });
-
-  dialog.querySelector(".done").addEventListener("click", () => dialog.close());
-  // Clicking the photo beside the panel closes it.
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.key === "Enter" && event.target.matches("[type=text], [type=password]")) event.target.blur();
   });
 }

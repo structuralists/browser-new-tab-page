@@ -43,8 +43,9 @@ function drawCredit(photo) {
 async function drawPhoto({ advance = false } = {}) {
   const draw = ++latestDraw;
   const before = photos?.queue?.[photos.index];
-  photos = await choosePhoto(photos, settings, { advance });
-  if (draw !== latestDraw) return;
+  const chosen = await choosePhoto(photos, settings, { advance });
+  if (draw !== latestDraw) return; // a newer choice was made while this one loaded
+  photos = chosen;
 
   // If a photo won't load, try a few after it rather than leave the page blank.
   const { queue, index } = photos;
@@ -72,8 +73,9 @@ async function drawPhoto({ advance = false } = {}) {
   }
 
   await savePhotos(photos);
-  photos = await refill(photos, settings);
+  const filled = await refill(photos, settings);
   if (draw !== latestDraw) return;
+  photos = filled;
   await savePhotos(photos);
   // Load the next photo now so the browser has it cached when it's needed.
   new Image().src = photoSrc(photos.queue[(photos.index + 1) % photos.queue.length]);
@@ -82,10 +84,9 @@ async function drawPhoto({ advance = false } = {}) {
 $("next").addEventListener("click", () => drawPhoto({ advance: true }));
 
 setupSettings({
-  dialog: $("settings"),
-  openButton: $("open-settings"),
+  popover: $("settings"),
   settings,
-  getPhotoError: () => photos?.error,
+  getPhotoState: () => photos,
   async onChange(changed, name) {
     await saveSettings(changed);
     if (name === "hourFormat") redrawClock();

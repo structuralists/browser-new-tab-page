@@ -11,12 +11,24 @@ export const THEMES = {
   wallpapers: { label: "Wallpapers", topic: "bo8jQKTaE0Y" },
   travel: { label: "Travel", topic: "Fzo3zuOHN6w" },
   architecture: { label: "Architecture", topic: "rnSKDHwwYUk" },
-  textures: { label: "Textures and patterns", topic: "iUIsnVtjB0Y" },
+  textures: { label: "Textures", topic: "iUIsnVtjB0Y" },
   animals: { label: "Animals", topic: "Jpg6Kidl-Hk" },
-  search: { label: "Search for…" },
+  search: { label: "Search" },
 };
 
-export class PhotoError extends Error {}
+export class PhotoError extends Error {
+  constructor(message, { badKey = false } = {}) {
+    super(message);
+    this.badKey = badKey;
+  }
+}
+
+const OK = { error: null, badKey: false, retryAt: 0 };
+const failed = (error, now) => ({
+  error: error.message,
+  badKey: Boolean(error.badKey),
+  retryAt: now + RETRY_MS,
+});
 
 /** Names where photos should come from, so a settings change can be noticed. */
 export function sourceOf({ accessKey, theme, search }) {
@@ -61,7 +73,7 @@ async function callUnsplash(url, accessKey) {
     throw new PhotoError("Couldn’t reach Unsplash. Check your connection.");
   }
   if (response.status === 401) {
-    throw new PhotoError("Unsplash didn’t accept that key. Copy the Access Key, not the Secret Key.");
+    throw new PhotoError("Unsplash didn’t accept that key. Copy the Access Key, not the Secret Key.", { badKey: true });
   }
   if (response.status === 403 || response.status === 429) {
     throw new PhotoError("Your key has reached its hourly limit. New photos will load later.");
@@ -109,14 +121,14 @@ export function isDue(shownAt, rotate, now = Date.now()) {
 /**
  * Works out which photo to show.
  *
- * State is { source, queue, index, shownAt, starter, error, retryAt }. `starter`
+ * State is { source, queue, index, shownAt, starter, error, badKey, retryAt }. `starter`
  * marks a queue of built-in photos that stands in until Unsplash answers.
  */
 export async function choosePhoto(state, settings, { advance = false, now = Date.now(), fetchPhotos = fetchBatch } = {}) {
   const source = sourceOf(settings);
   const fresh = !state?.queue?.length || state.source !== source;
   let next = fresh
-    ? { source, queue: [], index: 0, shownAt: 0, starter: false, error: null, retryAt: 0 }
+    ? { source, queue: [], index: 0, shownAt: 0, starter: false, ...OK }
     : { ...state };
 
   const moving = fresh || advance || isDue(next.shownAt, settings.rotate, now);
@@ -129,9 +141,9 @@ export async function choosePhoto(state, settings, { advance = false, now = Date
   const ranOut = next.index >= next.queue.length || next.starter;
   if (wantsApi && ranOut && now >= next.retryAt) {
     try {
-      next = { ...next, queue: await fetchPhotos(settings), index: 0, starter: false, error: null, retryAt: 0 };
+      next = { ...next, queue: await fetchPhotos(settings), index: 0, starter: false, ...OK };
     } catch (error) {
-      next = { ...next, error: error.message, retryAt: now + RETRY_MS };
+      next = { ...next, ...failed(error, now) };
     }
   }
   if (!next.queue.length) {
@@ -147,9 +159,9 @@ export async function refill(state, settings, { now = Date.now(), fetchPhotos = 
   if (state.source === "starter" || state.starter || left >= REFILL_AT || now < state.retryAt) return state;
   try {
     const more = await fetchPhotos(settings);
-    return { ...state, queue: [...state.queue.slice(state.index), ...more], index: 0, error: null, retryAt: 0 };
+    return { ...state, queue: [...state.queue.slice(state.index), ...more], index: 0, ...OK };
   } catch (error) {
-    return { ...state, error: error.message, retryAt: now + RETRY_MS };
+    return { ...state, ...failed(error, now) };
   }
 }
 

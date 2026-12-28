@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { choosePhoto, creditUrl, isDue, refill, requestUrl, sizedUrl, sourceOf, toPhoto } from "../src/photos.js";
+import { PhotoError, choosePhoto, creditUrl, isDue, refill, requestUrl, sizedUrl, sourceOf, toPhoto } from "../src/photos.js";
 
 const base = { accessKey: "k", theme: "nature", search: "", rotate: "hour" };
 const batch = (n, tag = "p") => Array.from({ length: n }, (_, i) => ({ raw: `https://images.unsplash.com/${tag}${i}` }));
@@ -25,7 +25,7 @@ test("keeps the same photo until the hour is up, then moves on", async () => {
 test("a failed fetch falls back to starter photos, then waits before retrying", async () => {
   const state = await choosePhoto(null, base, { now, fetchPhotos: fail });
   assert.equal(state.starter, true);
-  assert.equal(state.error, "nope");
+  assert.deepEqual([state.error, state.badKey], ["nope", false]);
   let calls = 0;
   const fetchPhotos = async () => { calls++; return batch(30); };
   const soon = await choosePhoto(state, base, { now: now + 60_000, advance: true, fetchPhotos });
@@ -77,4 +77,12 @@ test("asks for an image that covers the screen and keeps Unsplash's tracking id"
 test("handles photos with missing details", () => {
   assert.equal(toPhoto({ urls: { raw: "x" } }).name, null);
   assert.equal(creditUrl("https://unsplash.com/@a"), "https://unsplash.com/@a?utm_source=plain_tab&utm_medium=referral");
+});
+
+test("remembers that a key was refused, and forgets it once one works", async () => {
+  const refuse = async () => { throw new PhotoError("bad", { badKey: true }); };
+  const state = await choosePhoto(null, base, { now, fetchPhotos: refuse });
+  assert.equal(state.badKey, true);
+  const fixed = await choosePhoto(null, base, { now, fetchPhotos: async () => batch(30) });
+  assert.equal(fixed.badKey, false);
 });

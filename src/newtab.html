@@ -33,61 +33,64 @@
       <p id="credit"></p>
       <div class="tools">
         <button id="next" type="button" aria-label="Next photo" title="Next photo"><svg aria-hidden="true"><use href="#i-next" /></svg></button>
-        <button id="open-settings" type="button" aria-label="Settings" title="Settings"><svg aria-hidden="true"><use href="#i-settings" /></svg></button>
+        <button id="open-settings" type="button" popovertarget="settings" aria-label="Settings" title="Settings"><svg aria-hidden="true"><use href="#i-settings" /></svg></button>
       </div>
     </footer>
 
-    <dialog id="settings" aria-labelledby="settings-title">
+    <div id="settings" popover role="dialog" aria-label="Settings">
       <form>
-        <header>
-          <h1 id="settings-title">Settings</h1>
-          <button type="button" class="done">Done</button>
-        </header>
-
-        <fieldset>
-          <legend>Photos</legend>
-          <label for="access-key">Unsplash access key</label>
-          <input id="access-key" name="accessKey" type="password" autocomplete="off" spellcheck="false" aria-describedby="key-help key-status" />
-          <p id="key-help" class="hint">
-            Without a key you see a small starter set. A free key gives you new photos all the time.
-            <a href="https://unsplash.com/oauth/applications" target="_blank" rel="noreferrer">Get a key from Unsplash</a>
-          </p>
-          <p id="key-status" class="status" role="status"></p>
-
-          <label for="theme">Theme</label>
-          <select id="theme" name="theme" aria-describedby="theme-hint"></select>
-          <p id="theme-hint" class="hint">Add a key to choose a theme.</p>
-
-          <div id="search-row" hidden>
-            <label for="search">Search words</label>
-            <input id="search" name="search" type="text" placeholder="misty mountains" autocomplete="off" />
+        <section>
+          <div data-part="key-entry">
+            <label for="access-key">Unsplash access key</label>
+            <p data-part="key-intro" class="hint" id="key-hint">
+              You’re seeing a small starter set. Add a free key for new photos all the time.
+              <a href="https://unsplash.com/oauth/applications" target="_blank" rel="noreferrer">Get a key</a>
+            </p>
+            <input id="access-key" name="accessKey" type="password" placeholder="Paste your access key" autocomplete="off" spellcheck="false" aria-describedby="key-hint" />
           </div>
 
-          <label for="rotate">Show a new photo</label>
-          <select id="rotate" name="rotate">
-            <option value="tab">Every new tab</option>
-            <option value="hour">Every hour</option>
-            <option value="day">Every day</option>
-            <option value="manual">Only when I press next</option>
-          </select>
-        </fieldset>
+          <fieldset data-part="theme" hidden>
+            <legend>Photos</legend>
+            <div data-part="theme-choices" class="chips"></div>
+            <div data-part="search" hidden>
+              <input id="search" name="search" type="text" aria-label="Search words" placeholder="Try “misty mountains”" autocomplete="off" />
+            </div>
+          </fieldset>
 
-        <fieldset>
-          <legend>Clock</legend>
-          <label for="hour-format">Time format</label>
-          <select id="hour-format" name="hourFormat">
-            <option value="auto">Match my browser’s language</option>
-            <option value="12">12-hour</option>
-            <option value="24">24-hour</option>
-          </select>
-        </fieldset>
+          <p data-part="status" class="status" role="status"></p>
 
-        <fieldset>
-          <legend>Bookmarks</legend>
-          <label for="bookmark-folder">Folder to show</label>
+          <fieldset>
+            <legend>New photo</legend>
+            <div class="segments">
+              <label><input type="radio" name="rotate" value="tab" /><span>Every tab</span></label>
+              <label><input type="radio" name="rotate" value="hour" /><span>Hourly</span></label>
+              <label><input type="radio" name="rotate" value="day" /><span>Daily</span></label>
+              <label><input type="radio" name="rotate" value="manual" /><span>Manual</span></label>
+            </div>
+          </fieldset>
+        </section>
+
+        <section>
+          <fieldset>
+            <legend>Clock</legend>
+            <div class="segments">
+              <label><input type="radio" name="hourFormat" value="auto" /><span>Auto</span></label>
+              <label><input type="radio" name="hourFormat" value="12" /><span>12-hour</span></label>
+              <label><input type="radio" name="hourFormat" value="24" /><span>24-hour</span></label>
+            </div>
+          </fieldset>
+        </section>
+
+        <section>
+          <label for="bookmark-folder">Bookmarks</label>
           <select id="bookmark-folder" name="bookmarkFolder"></select>
-        </fieldset>
+        </section>
+
+        <p data-part="key-saved" class="saved" hidden>
+          Connected to Unsplash
+          <button type="button" data-part="change-key">Change key</button>
+        </p>
       </form>
-    </dialog>
+    </div>
   </body>
 </html>
