@@ -1,0 +1,61 @@
+# Builds the extension and publishes a GitHub release.
+# Start it from the Actions tab: Release > Run workflow.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # to create the release and its tag
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check this version can be released
+        id: version
+        env:
+          BRANCH: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if [ "$BRANCH" != "$DEFAULT_BRANCH" ]; then
+            echo "::error::Releases are made from $DEFAULT_BRANCH, but this run used $BRANCH."
+            exit 1
+          fi
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            echo "::error::v$version already exists. Raise the version in package.json, then run this again."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - run: npm test
+
+      - run: npm run build
+
+      - name: Package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for browser in chrome firefox; do
+            (cd "dist/$browser" && zip -qrX "../browser-new-tab-page-$browser-$VERSION.zip" .)
+          done
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$VERSION" dist/*.zip \
+            --target "$GITHUB_SHA" \
+            --title "browser-new-tab-page $VERSION" \
+            --notes-file .github/release-notes.md \
+            --generate-notes

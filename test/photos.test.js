@@ -76,7 +76,7 @@ test("asks for an image that covers the screen and keeps Unsplash's tracking id"
 
 test("handles photos with missing details", () => {
   assert.equal(toPhoto({ urls: { raw: "x" } }).name, null);
-  assert.equal(creditUrl("https://unsplash.com/@a"), "https://unsplash.com/@a?utm_source=plain_tab&utm_medium=referral");
+  assert.equal(creditUrl("https://unsplash.com/@a"), "https://unsplash.com/@a?utm_source=browser_new_tab_page&utm_medium=referral");
 });
 
 test("remembers that a key was refused, and forgets it once one works", async () => {

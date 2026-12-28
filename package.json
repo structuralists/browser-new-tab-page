@@ -1,5 +1,5 @@
 {
-  "name": "plain-tab",
+  "name": "browser-new-tab-page",
   "version": "1.0.0",
   "private": true,
   "description": "A new tab page with an Unsplash photo, the time and date, and your bookmarks.",
