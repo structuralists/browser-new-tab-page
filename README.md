@@ -63,4 +63,12 @@ npm run build
 npm test
 ```
 
+## Release a new version
+
+1. Raise `version` in `package.json` on `main`.
+2. On GitHub, open **Actions**, pick **Release**, and press **Run workflow**.
+
+It runs the tests, builds both zips, and publishes a release tagged with that version. If the version
+has already been released, it stops without changing anything.
+
 The clock font is [Albert Sans](https://fonts.google.com/specimen/Albert+Sans), under the SIL Open Font License.
