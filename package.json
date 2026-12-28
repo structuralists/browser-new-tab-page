@@ -1,0 +1,12 @@
+{
+  "name": "plain-tab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A new tab page with an Unsplash photo, the time and date, and your bookmarks.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}
