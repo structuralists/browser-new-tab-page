@@ -181,7 +181,7 @@ export function sizedUrl(raw, { width, height }, pixelRatio = 1) {
 /** Unsplash asks for these tags on credit links. */
 export function creditUrl(href) {
   const url = new URL(href);
-  url.searchParams.set("utm_source", "plain_tab");
+  url.searchParams.set("utm_source", "browser_new_tab_page");
   url.searchParams.set("utm_medium", "referral");
   return url.href;
 }

@@ -1,4 +1,4 @@
-# Plain Tab
+# browser-new-tab-page
 
 A new tab page with an Unsplash photo, the time and date, and your bookmarks. Nothing else.
 

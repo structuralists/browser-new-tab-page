@@ -5,7 +5,7 @@ const { version, description } = JSON.parse(await readFile("package.json", "utf8
 
 const shared = {
   manifest_version: 3,
-  name: "Plain Tab",
+  name: "browser-new-tab-page",
   version,
   description,
   icons: { 16: "icons/16.png", 32: "icons/32.png", 48: "icons/48.png", 128: "icons/128.png" },
@@ -24,7 +24,7 @@ const manifests = {
     chrome_settings_overrides: { homepage: "newtab.html" },
     browser_specific_settings: {
       gecko: {
-        id: "plain-tab@local",
+        id: "browser-new-tab-page@local",
         strict_min_version: "140.0",
         data_collection_permissions: { required: ["none"] },
       },
