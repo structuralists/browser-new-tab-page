@@ -103,6 +103,7 @@ try {
   await screenshot("first-window");
   // The browser can't draw its own close, minimise and zoom buttons, so on a Mac capture the screen too.
   if (mac) spawn("screencapture", ["-x", join(shots, "mac-desktop.png")], { stdio: "inherit" }).on("error", () => {});
+  await wait(mac ? 2000 : 0);
 
   const version = await run("return Services.appinfo.version");
   check(`it is Firefox ${firefox} underneath`, version === firefox, version);
