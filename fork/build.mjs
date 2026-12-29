@@ -123,6 +123,10 @@ for (const file of await readdir(newTab, { recursive: true, withFileTypes: true 
   const inside = path.slice(newTab.length + 1).replaceAll("\\", "/");
   browser.write(`chrome/browser/builtin-addons/new-tab-page/${inside}`, await readFile(path));
 }
+// The real bookmarks bar shows on new tabs, so hide the page's own bookmarks and their setting.
+edit(browser, "chrome/browser/builtin-addons/new-tab-page/newtab.css", [
+  [/$/, "\n#bookmarks, section:has(> #bookmark-folder) { display: none !important; }\n"],
+]);
 
 // Everything else is an ordinary patch. Paths start with gre/ or browser/, for the two omni.ja files.
 const work = await mkdtemp(join(tmpdir(), "fork-"));

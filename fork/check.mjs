@@ -94,6 +94,11 @@ try {
     await writeFile(join(shots, `${file}.png`), Buffer.from(value, "base64"));
   };
 
+  await run(`const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+    PlacesUtils.bookmarks.insertTree({ guid: PlacesUtils.bookmarks.toolbarGuid, children: [
+      { title: "Example", url: "https://example.com/" },
+      { title: "Reading", type: PlacesUtils.bookmarks.TYPE_FOLDER, children: [{ title: "One", url: "https://example.org/" }] },
+    ] });`);
   await run("window.resizeTo(1280, 800)");
   await wait(5000);
   const page = await run("return gBrowser.currentURI.spec");
@@ -110,11 +115,14 @@ try {
   const title = await run('return Services.strings.createBundle("chrome://branding/locale/brand.properties").GetStringFromName("brandShortName")');
   check(`it calls itself ${name}`, title === name, title);
 
-  const shown = await run(`return ["sidebar-button", "fxa-toolbar-menu-button", "alltabs-button", "PersonalToolbar",
+  const shown = await run(`return ["sidebar-button", "fxa-toolbar-menu-button", "alltabs-button",
       "ai-window-toggle", "smartwindow-group-tabs-button", "firefox-view-button"]
     .filter((id) => document.getElementById(id)?.getBoundingClientRect().width > 0
       && document.getElementById(id)?.getBoundingClientRect().height > 0)`);
   check("the extra toolbar buttons are gone", shown.length === 0, shown.join(", "));
+
+  const bar = "return document.getElementById('PersonalToolbar').getBoundingClientRect().height > 0";
+  check("the bookmarks bar shows on a new tab", await run(bar));
 
   const styled = await run('return getComputedStyle(document.documentElement).getPropertyValue("--fork-frame") !== ""');
   check("our styles are loaded", styled);
@@ -137,6 +145,7 @@ try {
   await wait(2000);
   const works = await run("return gBrowser.selectedBrowser.contentTitle || gBrowser.currentURI.spec");
   check("ordinary pages open", /licen[sc]e/i.test(works), works);
+  check("the bookmarks bar hides on other pages", !(await run(bar)));
   await run('BrowserCommands.openTab()');
   await wait(1500);
   await screenshot("new-tab");

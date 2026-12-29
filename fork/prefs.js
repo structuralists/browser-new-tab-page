@@ -108,5 +108,5 @@ pref("extensions.installedDistroAddon.browser-new-tab-page@local", true);
 // ---- Look ----
 sticky_pref("browser.uidensity", 1);
 pref("browser.compactmode.show", true);
-// The new tab page already shows the bookmarks bar.
-pref("browser.toolbars.bookmarks.visibility", "never");
+// The bookmarks bar shows on new tabs and hides on every other page.
+pref("browser.toolbars.bookmarks.visibility", "newtab");
