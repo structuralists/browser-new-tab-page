@@ -54,10 +54,12 @@ if [ -n "${UNSPLASH_ACCESS_KEY:-}" ]; then
 else
   # The released new tab page has the Unsplash key built in.
   echo "Downloading the new tab page"
-  curl -fsSL --retry 3 -o "$work/new-tab.zip" "$(
-    curl -fsSL --retry 3 https://api.github.com/repos/structuralists/browser-new-tab-page/releases/latest |
-      node -p 'JSON.parse(require("fs").readFileSync(0)).assets.find((a) => a.name.includes("firefox")).browser_download_url'
-  )"
+  # GitHub sends /latest on to /tag/v1.2.3. Its API would tell us too, but limits how often we ask.
+  releases=https://github.com/structuralists/browser-new-tab-page/releases
+  tag=$(curl -fsSL --retry 3 -o /dev/null -w '%{url_effective}' "$releases/latest")
+  tag=${tag##*/}
+  curl -fsSL --retry 3 -o "$work/new-tab.zip" \
+    "$releases/download/$tag/browser-new-tab-page-firefox-${tag#v}.zip"
   new_tab="$work/new-tab"
   unzip -q "$work/new-tab.zip" -d "$new_tab"
 fi
