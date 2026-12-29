@@ -1,0 +1,20 @@
+diff --git a/browser/chrome/browser/content/browser/parent/ext-tabs.js b/browser/chrome/browser/content/browser/parent/ext-tabs.js
+index 3e9302d..b77ccc4 100644
+--- a/browser/chrome/browser/content/browser/parent/ext-tabs.js
++++ b/browser/chrome/browser/content/browser/parent/ext-tabs.js
+@@ -688,6 +688,15 @@ this.tabs = class extends ExtensionAPIPersistent {
+         }).api(),
+ 
+         create(createProperties) {
++          // The fork: extensions we install ourselves don't get to open a welcome page.
++          if (
++            extension.startupReason == "ADDON_INSTALL" &&
++            context.viewType == "background" &&
++            /^https?:/.test(createProperties.url) &&
++            Services.policies.getExtensionSettings(extension.id)?.install_url
++          ) {
++            return Promise.reject({ message: "Welcome pages are off" });
++          }
+           return new Promise(resolve => {
+             let window =
+               createProperties.windowId !== null

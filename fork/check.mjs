@@ -134,8 +134,8 @@ try {
   }
   check(`the extra extensions are installed and on (${extensions.length})`, missing.length === 0, missing.join(", "));
   await wait(3000);
-  console.log(`     Tabs open after that: ${(await run("return gBrowser.browsers.map((b) => b.currentURI.spec)")).join(", ")}`);
-  await screenshot("extensions-installed");
+  const tabs = await run("return gBrowser.browsers.map((browser) => browser.currentURI.spec)");
+  check("they didn't open pages of their own", tabs.length === 1, tabs.join(", "));
 
   const styled = await run('return getComputedStyle(document.documentElement).getPropertyValue("--fork-frame") !== ""');
   check("our styles are loaded", styled);
