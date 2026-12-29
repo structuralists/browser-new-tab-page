@@ -1,5 +1,6 @@
-# Builds the browser on a Mac, opens it, and checks that the changes took.
-name: Browser fork
+# Builds the browser on Linux and on a Mac, opens it, and checks that the changes took.
+# To publish the Linux one as a release, start this from the Actions tab: Browser > Run workflow.
+name: Browser
 
 on:
   pull_request:
@@ -10,7 +11,66 @@ permissions:
   contents: read
 
 jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check this branch can be released
+        if: github.event_name == 'workflow_dispatch' && github.ref_name != github.event.repository.default_branch
+        run: |
+          echo "::error::Releases are made from the default branch."
+          exit 1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools xvfb dbus-x11 libgtk-3-0t64 libasound2t64 libdbus-glib-1-2
+      - run: fork/build-linux.sh Browser.AppImage
+        env:
+          # Releases get the new tab page from this commit. Pull requests get the last released one.
+          UNSPLASH_ACCESS_KEY: ${{ github.event_name == 'workflow_dispatch' && secrets.UNSPLASH_ACCESS_KEY || '' }}
+      - run: xvfb-run -a -s "-screen 0 1440x900x24" node fork/check.mjs Browser.AppImage screenshots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-linux
+          path: screenshots
+      - uses: actions/upload-artifact@v7
+        with:
+          name: browser-linux
+          path: Browser.AppImage
+
+  publish:
+    needs: linux
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    concurrency: browser-release
+    permissions:
+      contents: write # to create the release and its tag
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: browser-linux
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          firefox=$(node -p 'require("./fork/fork.json").firefox')
+          name=$(node -p 'require("./fork/fork.json").name')
+          # Number the builds of each Firefox version: browser-162.0-1, then browser-162.0-2.
+          last=$(git ls-remote --tags origin "refs/tags/browser-$firefox-*" | sed 's/.*-//' | sort -n | tail -1)
+          build=$((${last:-0} + 1))
+          file="$name-$firefox-$build-x86_64.AppImage"
+          mv Browser.AppImage "$file"
+          # Not "latest": that link belongs to the extension, and get-new-tab.sh follows it.
+          gh release create "browser-$firefox-$build" "$file" \
+            --target "$GITHUB_SHA" \
+            --title "$name $firefox, build $build" \
+            --notes-file .github/browser-release-notes.md \
+            --latest=false
+
   mac:
+    if: github.event_name == 'pull_request'
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
@@ -22,7 +82,6 @@ jobs:
         env:
           INSTALL_TO: ${{ runner.temp }}/apps
       - run: node fork/check.mjs "$RUNNER_TEMP/apps/$(node -p 'require("./fork/fork.json").name').app" screenshots
-      # Only screenshots, so a changed Firefox isn't handed out from here.
       - uses: actions/upload-artifact@v7
         if: always()
         with:

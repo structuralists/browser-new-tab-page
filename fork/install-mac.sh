@@ -48,23 +48,8 @@ hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/firefox" "$work/fir
 codesign --verify --deep --strict \
   -R='anchor apple generic and certificate leaf[subject.OU] = "43AQ936H96"' "$work/firefox/Firefox.app"
 
-if [ -n "${UNSPLASH_ACCESS_KEY:-}" ]; then
-  npm run build
-  new_tab=dist/firefox
-else
-  # The released new tab page has the Unsplash key built in.
-  echo "Downloading the new tab page"
-  # GitHub sends /latest on to /tag/v1.2.3. Its API would tell us too, but limits how often we ask.
-  releases=https://github.com/structuralists/browser-new-tab-page/releases
-  tag=$(curl -fsSL --retry 3 -o /dev/null -w '%{url_effective}' "$releases/latest")
-  tag=${tag##*/}
-  curl -fsSL --retry 3 -o "$work/new-tab.zip" \
-    "$releases/download/$tag/browser-new-tab-page-firefox-${tag#v}.zip"
-  new_tab="$work/new-tab"
-  unzip -q "$work/new-tab.zip" -d "$new_tab"
-fi
-
-node fork/build.mjs --from "$work/firefox/Firefox.app" --to "$work/$name.app" --new-tab "$new_tab"
+fork/get-new-tab.sh "$work/new-tab"
+node fork/build.mjs --from "$work/firefox/Firefox.app" --to "$work/$name.app" --new-tab "$work/new-tab"
 codesign --verify --deep "$work/$name.app"
 
 mkdir -p "$folder"

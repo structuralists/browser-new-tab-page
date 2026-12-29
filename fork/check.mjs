@@ -1,6 +1,6 @@
 // Opens a built browser, checks that the fork's changes took, and saves screenshots.
 //
-//   node fork/check.mjs <built folder or .app> [folder for screenshots]
+//   node fork/check.mjs <built folder, .app or .AppImage> [folder for screenshots]
 //
 // It uses a throwaway profile, so it never touches your own.
 import { spawn } from "node:child_process";
@@ -13,7 +13,8 @@ import { setTimeout as wait } from "node:timers/promises";
 const app = resolve(process.argv[2]);
 const shots = resolve(process.argv[3] ?? "screenshots");
 const mac = await stat(join(app, "Contents")).then(() => true, () => false);
-const program = join(app, mac ? "Contents/MacOS/firefox" : "firefox");
+const single = (await stat(app)).isFile(); // an AppImage
+const program = single ? app : join(app, mac ? "Contents/MacOS/firefox" : "firefox");
 const { name, firefox } = JSON.parse(await readFile(new URL("fork.json", import.meta.url), "utf8"));
 
 // Hosts for usage data, ads, sponsored content, experiments and promotions.
@@ -30,7 +31,7 @@ await mkdir(join(profile, "log"));
 const browser = spawn(program, ["--marionette", "--profile", profile, "--no-remote"], {
   env: {
     ...process.env,
-    ...(mac ? {} : { LD_LIBRARY_PATH: app }),
+    ...(mac || single ? {} : { LD_LIBRARY_PATH: app }),
     MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1",
     MOZ_LOG: "nsHttp:3",
     MOZ_LOG_FILE: join(profile, "log/http"),

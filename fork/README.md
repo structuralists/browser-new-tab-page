@@ -5,6 +5,26 @@ Firefox with a plainer, Chrome-like interface, the extras cut out, and our new t
 It changes only the interface. The engine is the exact one Mozilla built and tested, so there's
 nothing to compile and a build takes seconds.
 
+## Install or update it on Linux
+
+Download the `.AppImage` file from the newest **Browser** entry in
+[Releases](https://github.com/structuralists/browser-new-tab-page/releases). It's the whole browser in one
+file, for 64-bit Intel and AMD. Allow it to run, then open it:
+
+```bash
+chmod +x Browser-*.AppImage
+./Browser-*.AppImage
+```
+
+To update, replace the file with a newer one. Your profile is in `~/.local.browser`, separate from Firefox's.
+
+## Release it
+
+On GitHub, open **Actions**, pick **Browser**, and press **Run workflow**. It builds and checks the Linux
+browser, then publishes it with a tag such as `browser-162.0-1`. The last number goes up by itself.
+
+To build the same file yourself, run `fork/build-linux.sh Browser.AppImage`.
+
 ## Install or update it on a Mac
 
 You need Node 22.2 or later. From this repository:
@@ -21,7 +41,7 @@ Because each Mac builds its own copy, no paid Apple developer account is needed.
 for permissions, such as the camera, after an update.
 
 **It doesn't update itself.** Mozilla's updater is off, because it would replace our changes. Security
-fixes only arrive when the version in `fork.json` is raised and you run the script again.
+fixes only arrive when the version in `fork.json` is raised and you update.
 
 ## Change it
 
@@ -34,7 +54,7 @@ fixes only arrive when the version in `fork.json` is raised and you run the scri
 | Toolbar buttons and other code | `patches/` |
 | The name, or the Firefox version | `fork.json` |
 | The icon | `icon/` |
-| The new tab page | `../src/` (the installer uses the latest release, unless you set `UNSPLASH_ACCESS_KEY`) |
+| The new tab page | `../src/` (builds use its latest release, unless you set `UNSPLASH_ACCESS_KEY`) |
 
 Then build and check it:
 
@@ -45,7 +65,7 @@ node fork/check.mjs /tmp/Browser.app screenshots
 ```
 
 The check opens the browser with a throwaway profile, tests that the changes took, lists every server
-it contacted and saves screenshots. GitHub runs the same check on a Mac for each pull request.
+it contacted and saves screenshots. GitHub runs the same check on Linux and a Mac for each pull request.
 
 ## Move to a new Firefox
 

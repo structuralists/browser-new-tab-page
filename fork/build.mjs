@@ -192,6 +192,14 @@ if (mac) {
   for (const size of [16, 32, 48, 64, 128]) {
     await writeFile(join(to, `browser/chrome/icons/default/default${size}.png`), await icon(size));
   }
+  // Started with "-app browser/application.ini", it keeps its own profiles, in ~/.<id>, instead of
+  // sharing Firefox's. RemotingName is what the desktop uses to match windows to an app.
+  const ini = await readFile(join(to, "application.ini"), "utf8");
+  const next = ini.replace(/^;.*\n/gm, "")
+    .replace(/^RemotingName=.*$/m, `RemotingName=${id}\nProfile=${id}`)
+    .replace(/^\[(Crash Reporter|AppUpdate)\]\n(?:(?!\[).*\n?)*/gm, "");
+  if (!next.includes(`\nProfile=${id}\n`)) throw new Error("application.ini no longer contains RemotingName.");
+  await writeFile(join(to, "browser/application.ini"), next);
 }
 console.log(`Built ${basename(to)} from Firefox ${version}`);
 
