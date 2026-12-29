@@ -1,3 +1,4 @@
+import { BUILT_IN_KEY } from "./config.js";
 import { STARTER_PHOTOS } from "./starter-photos.js";
 
 const API = "https://api.unsplash.com/photos/random";
@@ -30,11 +31,14 @@ const failed = (error, now) => ({
   retryAt: now + RETRY_MS,
 });
 
+/** The person's own key if they added one, or else the one built in. */
+export const keyFor = (settings) => settings.accessKey || BUILT_IN_KEY;
+
 /** Names where photos should come from, so a settings change can be noticed. */
-export function sourceOf({ accessKey, theme, search }) {
-  if (!accessKey) return "starter";
-  const query = search.trim();
-  return theme === "search" && query ? `search:${query}` : `theme:${themeOf(theme)}`;
+export function sourceOf(settings) {
+  if (!keyFor(settings)) return "starter";
+  const query = settings.search.trim();
+  return settings.theme === "search" && query ? `search:${query}` : `theme:${themeOf(settings.theme)}`;
 }
 
 const themeOf = (theme) => (THEMES[theme]?.topic ? theme : "nature");
@@ -76,7 +80,7 @@ async function callUnsplash(url, accessKey) {
     throw new PhotoError("Unsplash didn’t accept that key. Copy the Access Key, not the Secret Key.", { badKey: true });
   }
   if (response.status === 403 || response.status === 429) {
-    throw new PhotoError("Your key has reached its hourly limit. New photos will load later.");
+    throw new PhotoError("Unsplash’s hourly limit was reached. New photos will load later.");
   }
   if (response.status === 404) {
     throw new PhotoError("Unsplash found no photos for that search. Try different words.");
@@ -88,7 +92,7 @@ async function callUnsplash(url, accessKey) {
 }
 
 export async function fetchBatch(settings) {
-  const items = await callUnsplash(requestUrl(settings), settings.accessKey);
+  const items = await callUnsplash(requestUrl(settings), keyFor(settings));
   const photos = (Array.isArray(items) ? items : []).filter((i) => i?.urls?.raw).map(toPhoto);
   if (!photos.length) {
     throw new PhotoError("Unsplash found no photos for that search. Try different words.");
@@ -97,9 +101,10 @@ export async function fetchBatch(settings) {
 }
 
 /** Unsplash asks apps to report when a photo is put to use. */
-export function reportUse(photo, accessKey) {
-  if (!photo.downloadUrl || !accessKey) return;
-  callUnsplash(photo.downloadUrl, accessKey).catch(() => {});
+export function reportUse(photo, settings) {
+  const key = keyFor(settings);
+  if (!photo.downloadUrl || !key) return;
+  callUnsplash(photo.downloadUrl, key).catch(() => {});
 }
 
 export function shuffle(list, random = Math.random) {

@@ -39,7 +39,15 @@ jobs:
 
       - run: npm test
 
-      - run: npm run build
+      - name: Build
+        env:
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+        run: |
+          if [ -z "$UNSPLASH_ACCESS_KEY" ]; then
+            echo "::error::Add your Unsplash access key first: Settings > Secrets and variables > Actions > New repository secret, named UNSPLASH_ACCESS_KEY."
+            exit 1
+          fi
+          npm run build
 
       - name: Package
         env:
