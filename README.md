@@ -6,43 +6,27 @@ It has no dependencies, no server and no tracking. The only site it contacts is 
 
 ## Install
 
-If you're starting from the repository, build it first. You need Node 22 or later.
-
-```bash
-npm run build
-```
-
 ### Chrome, Edge, Brave and other Chromium browsers
 
-1. Put this folder somewhere permanent. The browser loads the extension from it each time.
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Choose **Load unpacked** and pick the `dist/chrome` folder.
-4. Open a new tab. If Chrome asks whether to keep the new page, keep it.
+1. Download the `chrome` zip from the [latest release](https://github.com/structuralists/browser-new-tab-page/releases/latest).
+2. Unzip it somewhere permanent. The browser loads the extension from that folder each time.
+3. Open `chrome://extensions` and turn on **Developer mode**.
+4. Choose **Load unpacked** and pick the unzipped folder.
+5. Open a new tab. If Chrome asks whether to keep the new page, keep it.
 
 ### Firefox (140 or later)
 
-To try it, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and pick
-`dist/firefox/manifest.json`. Firefox removes it when you restart.
+1. Download the `firefox` zip from the [latest release](https://github.com/structuralists/browser-new-tab-page/releases/latest) and unzip it.
+2. Open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on**.
+3. Pick `manifest.json` in the unzipped folder.
 
-To keep it, Mozilla has to sign it, which is free. Get API credentials from
-[addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/), then run:
-
-```bash
-npx web-ext sign --channel=unlisted -s dist/firefox --api-key=YOUR_KEY --api-secret=YOUR_SECRET
-```
+Firefox removes it when you restart, because Mozilla hasn't signed it. To keep it, you can
+[sign it yourself](DEV.md#sign-it-for-firefox) for free.
 
 ## Photos
 
-Released versions come with an Unsplash key, so there's nothing to set up. Pick a theme or search for
-your own in settings (bottom right).
-
-If you build it yourself there's no key, and you see a small starter set. Create an application at
-[unsplash.com/oauth/applications](https://unsplash.com/oauth/applications), copy its **Access Key** (not
-the Secret Key), and either paste it into settings or build it in:
-
-```bash
-UNSPLASH_ACCESS_KEY=your_access_key npm run build
-```
+Photos work right away, with nothing to set up. Pick a theme or search for your own in settings
+(bottom right).
 
 ## Bookmarks
 
@@ -53,29 +37,8 @@ run on this page.
 Chrome shows each site's real icon. Firefox doesn't give extensions access to icons, so you see the
 site's first letter there. Fetching icons from an outside service would tell it which sites you bookmark.
 
-## Change it
+## Development
 
-Edit the files in `src/`, then build again and reload the extension.
-
-```bash
-npm run build
-```
-
-```bash
-npm test
-```
-
-## Release a new version
-
-The first time, add your Unsplash access key as a repository secret named `UNSPLASH_ACCESS_KEY`, under
-**Settings > Secrets and variables > Actions**. Anyone who downloads a release can read the key inside it,
-and everyone who uses that release shares its hourly limit. New Unsplash applications start at 50
-requests an hour. You can apply to Unsplash for a higher limit.
-
-1. Raise `version` in `package.json` on `main`.
-2. On GitHub, open **Actions**, pick **Release**, and press **Run workflow**.
-
-It runs the tests, builds both zips, and publishes a release tagged with that version. If the version
-has already been released, it stops without changing anything.
+To build it yourself, change it or release a new version, see [DEV.md](DEV.md).
 
 The clock font is [Albert Sans](https://fonts.google.com/specimen/Albert+Sans), under the SIL Open Font License.
