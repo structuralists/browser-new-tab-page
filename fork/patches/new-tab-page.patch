@@ -1,0 +1,73 @@
+diff --git a/browser/modules/AboutNewTab.sys.mjs b/browser/modules/AboutNewTab.sys.mjs
+index fde4f9e..4faffc0 100644
+--- a/browser/modules/AboutNewTab.sys.mjs
++++ b/browser/modules/AboutNewTab.sys.mjs
+@@ -24,6 +24,7 @@ const PREF_ACTIVITY_STREAM_DEBUG = "browser.newtabpage.activity-stream.debug";
+ // AboutHomeStartupCache needs us in "quit-application", so stay alive longer.
+ // TODO: We could better have a shared async shutdown blocker?
+ const TOPIC_APP_QUIT = "profile-before-change";
++const TOPIC_WINDOW_READY = "browser-idle-startup-tasks-finished";
+ const TRAINHOP_NIMBUS_FEATURE = "newtabTrainhop";
+ 
+ export const AboutNewTab = {
+@@ -60,6 +61,7 @@ export const AboutNewTab = {
+     this._activityStreamResolver = resolve;
+ 
+     Services.obs.addObserver(this, TOPIC_APP_QUIT);
++    Services.obs.addObserver(this, TOPIC_WINDOW_READY);
+     if (!AppConstants.RELEASE_OR_BETA) {
+       XPCOMUtils.defineLazyPreferenceGetter(
+         this,
+@@ -159,6 +161,24 @@ export const AboutNewTab = {
+     this._newTabURL = newTabURL;
+     this._newTabURLOverridden = true;
+     this.notifyChange();
++    this.replaceBlankPages();
++  },
++
++  // The very first window opens before the fork's page has been installed, so it shows
++  // Mozilla's blank one. This swaps it, whichever of the two is ready last.
++  replaceBlankPages() {
++    if (!this._newTabURLOverridden) {
++      return;
++    }
++    for (const { gBrowser } of Services.wm.getEnumerator("navigator:browser")) {
++      for (const browser of gBrowser?.browsers ?? []) {
++        if (["about:home", "about:newtab"].includes(browser.currentURI?.spec)) {
++          browser.fixupAndLoadURIString(this._newTabURL, {
++            triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
++          });
++        }
++      }
++    }
+   },
+ 
+   get newTabURLOverridden() {
+@@ -285,6 +305,7 @@ export const AboutNewTab = {
+     }
+     try {
+       Services.obs.removeObserver(this, TOPIC_APP_QUIT);
++      Services.obs.removeObserver(this, TOPIC_WINDOW_READY);
+       Services.obs.removeObserver(
+         this,
+         lazy.TelemetryReportingPolicy.TELEMETRY_TOU_ACCEPTED_OR_INELIGIBLE
+@@ -350,6 +371,10 @@ export const AboutNewTab = {
+         this.uninit();
+         break;
+       }
++      case TOPIC_WINDOW_READY: {
++        this.replaceBlankPages();
++        break;
++      }
+       case lazy.TelemetryReportingPolicy.TELEMETRY_TOU_ACCEPTED_OR_INELIGIBLE: {
+         Services.obs.removeObserver(
+           this,
+@@ -357,7 +382,7 @@ export const AboutNewTab = {
+         );
+ 
+         // Avoid running synchronously during this event that's used for timing
+-        Services.tm.dispatchToMainThread(() => this.onBrowserReady());
++        // The fork never starts Mozilla's page, which fetches stories, ads and weather.
+         break;
+       }
+     }

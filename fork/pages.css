@@ -1,0 +1,12 @@
+
+/* The fork's colours for Settings and other built-in pages. */
+@media not (forced-colors) {
+  :root,
+  :host(.anonymous-content-host) {
+    --color-accent-primary: light-dark(#1a73e8, #8ab4f8);
+    --color-accent-primary-hover: light-dark(#1765cc, #aecbfa);
+    --color-accent-primary-active: light-dark(#1557b0, #c6dafc);
+    --color-accent-primary-selected: light-dark(#1a73e8, #8ab4f8);
+    --focus-outline-color: light-dark(#1a73e8, #8ab4f8);
+  }
+}

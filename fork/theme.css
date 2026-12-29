@@ -1,0 +1,186 @@
+/* The fork's look. Loaded after all of Firefox's own styles.
+ *
+ * Mozilla's styles are in cascade layers and these aren't, so the variables below win
+ * without extra effort. Prefer changing a variable to restyling an element: the
+ * variables survive Firefox updates far better.
+ *
+ * Installed themes still work. The colours only apply to the built-in light, dark and
+ * system themes. */
+
+/* ---- Colours ---- */
+
+@media not (forced-colors) {
+  :root:is([theme-in-app], :not([lwtheme])) {
+    --fork-frame: light-dark(#dee1e6, #1f2023);
+    --fork-toolbar: light-dark(#ffffff, #35363a);
+    --fork-field: light-dark(#f1f3f4, #202124);
+    --fork-text: light-dark(#202124, #e8eaed);
+    --fork-icon: light-dark(#5f6368, #c4c7cc);
+    --fork-hover: light-dark(rgb(32 33 36 / 8%), rgb(232 234 237 / 10%));
+    --fork-pressed: light-dark(rgb(32 33 36 / 14%), rgb(232 234 237 / 18%));
+    --fork-line: light-dark(#dadce0, #4a4c50);
+    --fork-accent: light-dark(#1a73e8, #8ab4f8);
+
+    --toolbox-background-color: var(--fork-frame);
+    --toolbox-background-color-inactive: light-dark(#e8eaed, #2a2b2e);
+    --toolbox-background-image: none;
+    --toolbox-text-color: var(--fork-text);
+    --toolbox-text-color-inactive: var(--fork-icon);
+
+    --toolbar-background-color: var(--fork-toolbar);
+    --toolbar-text-color: var(--fork-text);
+    --toolbar-field-background-color: var(--fork-field);
+    --toolbar-field-background-color-focus: var(--fork-toolbar);
+    --toolbar-field-border-color: transparent;
+    --toolbar-field-border-color-focus: var(--fork-accent);
+    --toolbar-field-text-color: var(--fork-text);
+    --toolbar-field-text-color-focus: var(--fork-text);
+
+    --toolbarbutton-icon-fill: var(--fork-icon);
+    --toolbarbutton-icon-fill-attention: var(--fork-accent);
+    --toolbarbutton-background-color-hover: var(--fork-hover);
+    --toolbarbutton-background-color-active: var(--fork-pressed);
+
+    --tab-background-color: transparent;
+    --tab-background-color-hover: light-dark(rgb(255 255 255 / 45%), rgb(255 255 255 / 8%));
+    --tab-background-color-selected: var(--fork-toolbar);
+    --tab-text-color: light-dark(#45494d, #bdc1c6);
+    --tab-text-color-selected: var(--fork-text);
+
+    --color-accent-primary: var(--fork-accent);
+    --color-accent-primary-hover: light-dark(#1765cc, #aecbfa);
+    --color-accent-primary-active: light-dark(#1557b0, #c6dafc);
+    --color-accent-primary-selected: var(--fork-accent);
+    --focus-outline-color: var(--fork-accent);
+
+    --urlbarview-background-color-selected: var(--fork-hover);
+    --urlbarview-text-color-selected: var(--fork-text);
+    --urlbarview-text-color-secondary: var(--fork-icon);
+    --chrome-content-separator-color: var(--fork-line);
+
+    /* On a Mac, stop the desktop showing through the title bar. */
+    & body {
+      background-color: var(--toolbox-background-color);
+
+      &::after {
+        appearance: none;
+      }
+    }
+  }
+}
+
+/* ---- Tabs: attached to the toolbar, with a flat strip and thin dividers ---- */
+
+#tabbrowser-tabs[orient="horizontal"] {
+  --tab-margin-block: 0;
+  --tab-max-width: 240px;
+
+  .tab-background {
+    margin-block: 6px 0;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    border-radius: 9px 9px 0 0;
+
+    :root &:is([selected], [multiselected]) {
+      background: var(--tab-background-color-selected);
+    }
+
+    &:not([selected], [multiselected]) {
+      border-radius: 7px;
+      margin-block: 6px 4px;
+    }
+
+    &[multiselected]:not([selected]) {
+      background: color-mix(in srgb, var(--color-accent-primary) 25%, transparent);
+    }
+  }
+
+  .tab-content {
+    padding-block-start: 5px;
+  }
+
+  /* A divider before each tab, unless it touches the selected or hovered one. */
+  .tabbrowser-tab:not([pinned], [selected], :hover, :first-of-type) .tab-stack::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -2px;
+    inset-block: 13px 9px;
+    width: 1px;
+    background: currentColor;
+    opacity: 0.25;
+  }
+
+  .tabbrowser-tab:is([selected], :hover) + .tabbrowser-tab .tab-stack::before {
+    display: none;
+  }
+
+  .tab-stack {
+    position: relative;
+  }
+
+  .tab-close-button {
+    border-radius: 50%;
+  }
+}
+
+#tabs-newtab-button,
+#new-tab-button {
+  --toolbarbutton-border-radius: 50%;
+  padding-block-start: 4px;
+}
+
+/* The tab list button only matters once the tabs no longer fit. */
+#TabsToolbar:not(:has(#tabbrowser-tabs[overflow])) #alltabs-button {
+  display: none;
+}
+
+/* ---- Toolbar: one row, wide address bar, round buttons ---- */
+
+#nav-bar {
+  background-color: var(--toolbar-background-color);
+  --toolbarbutton-border-radius: 50%;
+}
+
+#navigator-toolbox {
+  border-bottom: 1px solid var(--chrome-content-separator-color);
+}
+
+#urlbar-container {
+  margin-inline: 4px;
+}
+
+/* No search engine picker while the bar is idle. It returns when you click in. */
+.urlbar:not([focused], [open], [searchmode]) .searchmode-switcher {
+  display: none;
+}
+
+.urlbar:not([focused], [open]) .urlbar-input-container {
+  padding-inline-start: 8px;
+}
+
+/* On an empty tab the address bar is just an address bar: no "Extension" label or star. */
+.urlbar:has(.urlbar-input:placeholder-shown):not([searchmode]) :is(#identity-box, #trust-icon-container, .urlbar-page-action) {
+  display: none;
+}
+
+/* ---- Page area: edge to edge, without the frame and rounded corners ---- */
+
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels,
+.browserContainer,
+.browserStack,
+.browserStack > browser {
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+/* ---- Menus ---- */
+
+/* Account sign-in is still in Settings. */
+#appMenu-fxa-status2,
+#appMenu-fxa-sign-in-promo,
+#appMenu-fxa-separator {
+  display: none !important;
+}

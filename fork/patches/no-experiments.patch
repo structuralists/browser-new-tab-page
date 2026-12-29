@@ -1,0 +1,13 @@
+diff --git a/gre/chrome/toolkit/res/nimbus/ExperimentAPI.sys.mjs b/gre/chrome/toolkit/res/nimbus/ExperimentAPI.sys.mjs
+index 0e0324b..95aaa2b 100644
+--- a/gre/chrome/toolkit/res/nimbus/ExperimentAPI.sys.mjs
++++ b/gre/chrome/toolkit/res/nimbus/ExperimentAPI.sys.mjs
+@@ -508,7 +508,7 @@ export const ExperimentAPI = new (class {
+   }
+ 
+   get enabled() {
+-    return this.labsEnabled || this.rolloutsEnabled || this.studiesEnabled;
++    return false; // the fork never asks Mozilla for experiments
+   }
+ 
+   get labsEnabled() {

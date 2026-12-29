@@ -1,0 +1,30 @@
+# Builds the browser on a Mac, opens it, and checks that the changes took.
+name: Browser fork
+
+on:
+  pull_request:
+    paths: ["fork/**", "src/**", ".github/workflows/fork.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: fork/install-mac.sh
+        env:
+          INSTALL_TO: ${{ runner.temp }}/apps
+      - run: node fork/check.mjs "$RUNNER_TEMP/apps/$(node -p 'require("./fork/fork.json").name').app" screenshots
+      # Only screenshots, so a changed Firefox isn't handed out from here.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
