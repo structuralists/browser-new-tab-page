@@ -159,6 +159,11 @@ if (mac) {
   set("CFBundleName", name);
   set("CFBundleDisplayName", name);
   set("CFBundleIdentifier", id);
+  // The menu bar takes the name from here instead.
+  for (const folder of (await readdir(resources)).filter((file) => file.endsWith(".lproj"))) {
+    const strings = join(resources, folder, "InfoPlist.strings");
+    if (await exists(strings)) execFileSync("plutil", ["-replace", "CFBundleName", "-string", name, strings]);
+  }
   // macOS can take the icon from this newer format instead, which would still be Firefox's.
   try {
     execFileSync("plutil", ["-remove", "CFBundleIconName", plist], { stdio: "ignore" });

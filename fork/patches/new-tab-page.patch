@@ -1,5 +1,5 @@
 diff --git a/browser/modules/AboutNewTab.sys.mjs b/browser/modules/AboutNewTab.sys.mjs
-index fde4f9e..4faffc0 100644
+index fde4f9e..3129ee8 100644
 --- a/browser/modules/AboutNewTab.sys.mjs
 +++ b/browser/modules/AboutNewTab.sys.mjs
 @@ -24,6 +24,7 @@ const PREF_ACTIVITY_STREAM_DEBUG = "browser.newtabpage.activity-stream.debug";
@@ -18,7 +18,7 @@ index fde4f9e..4faffc0 100644
      if (!AppConstants.RELEASE_OR_BETA) {
        XPCOMUtils.defineLazyPreferenceGetter(
          this,
-@@ -159,6 +161,24 @@ export const AboutNewTab = {
+@@ -159,6 +161,25 @@ export const AboutNewTab = {
      this._newTabURL = newTabURL;
      this._newTabURLOverridden = true;
      this.notifyChange();
@@ -36,6 +36,7 @@ index fde4f9e..4faffc0 100644
 +        if (["about:home", "about:newtab"].includes(browser.currentURI?.spec)) {
 +          browser.fixupAndLoadURIString(this._newTabURL, {
 +            triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
++            loadFlags: Ci.nsIWebNavigation.LOAD_FLAGS_REPLACE_HISTORY,
 +          });
 +        }
 +      }
@@ -43,7 +44,7 @@ index fde4f9e..4faffc0 100644
    },
  
    get newTabURLOverridden() {
-@@ -285,6 +305,7 @@ export const AboutNewTab = {
+@@ -285,6 +306,7 @@ export const AboutNewTab = {
      }
      try {
        Services.obs.removeObserver(this, TOPIC_APP_QUIT);
@@ -51,7 +52,7 @@ index fde4f9e..4faffc0 100644
        Services.obs.removeObserver(
          this,
          lazy.TelemetryReportingPolicy.TELEMETRY_TOU_ACCEPTED_OR_INELIGIBLE
-@@ -350,6 +371,10 @@ export const AboutNewTab = {
+@@ -350,6 +372,10 @@ export const AboutNewTab = {
          this.uninit();
          break;
        }
@@ -62,7 +63,7 @@ index fde4f9e..4faffc0 100644
        case lazy.TelemetryReportingPolicy.TELEMETRY_TOU_ACCEPTED_OR_INELIGIBLE: {
          Services.obs.removeObserver(
            this,
-@@ -357,7 +382,7 @@ export const AboutNewTab = {
+@@ -357,7 +383,7 @@ export const AboutNewTab = {
          );
  
          // Avoid running synchronously during this event that's used for timing

@@ -98,6 +98,7 @@ try {
   await wait(5000);
   const page = await run("return gBrowser.currentURI.spec");
   check("the first window shows our new tab page", /^moz-extension:.*\/newtab\.html$/.test(page), page);
+  check("there is nothing to go back to", !(await run("return gBrowser.canGoBack")));
   await run('document.documentElement.removeAttribute("remotecontrol")');
   await screenshot("first-window");
   // The browser can't draw its own close, minimise and zoom buttons, so on a Mac capture the screen too.
