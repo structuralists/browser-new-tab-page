@@ -1,4 +1,4 @@
-// Shown until you add an Unsplash access key. These load straight from Unsplash's
+// Shown when there is no Unsplash key, or Unsplash can't be reached. These load straight from Unsplash's
 // image server, which needs no key.
 // Entries with a name are credited to the photographer; the rest to Unsplash.
 const photo = (id, color = null, name = null, user = null, page = null) => ({

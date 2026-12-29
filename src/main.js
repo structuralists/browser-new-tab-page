@@ -68,7 +68,7 @@ async function drawPhoto({ advance = false } = {}) {
     if (old) setTimeout(() => old.remove(), 700);
     drawCredit(photo);
     photos.index = at;
-    if (photo.raw !== before?.raw) reportUse(photo, settings.accessKey);
+    if (photo.raw !== before?.raw) reportUse(photo, settings);
     break;
   }
 

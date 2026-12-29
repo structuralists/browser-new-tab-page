@@ -1,4 +1,7 @@
 // Copies src/ into dist/chrome and dist/firefox, each with its own manifest.
+//
+// Set UNSPLASH_ACCESS_KEY to build a key in, so people don't need their own. Anyone
+// who has the built extension can read that key.
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 
 const { version, description } = JSON.parse(await readFile("package.json", "utf8"));
@@ -32,11 +35,15 @@ const manifests = {
   },
 };
 
+const key = (process.env.UNSPLASH_ACCESS_KEY ?? "").trim();
+if (!/^[\w-]*$/.test(key)) throw new Error("UNSPLASH_ACCESS_KEY doesn't look like an Unsplash access key.");
+
 await rm("dist", { recursive: true, force: true });
 for (const [browser, manifest] of Object.entries(manifests)) {
   const out = `dist/${browser}`;
   await mkdir(out, { recursive: true });
   await cp("src", out, { recursive: true });
   await writeFile(`${out}/manifest.json`, JSON.stringify(manifest, null, 2) + "\n");
-  console.log(`Built ${out}`);
+  if (key) await writeFile(`${out}/config.js`, `export const BUILT_IN_KEY = ${JSON.stringify(key)};\n`);
+  console.log(`Built ${out} ${key ? "with a built-in Unsplash key" : "without an Unsplash key"}`);
 }

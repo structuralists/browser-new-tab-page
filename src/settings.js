@@ -1,5 +1,5 @@
 import { listFolders, topLevelFolders } from "./bookmarks.js";
-import { THEMES } from "./photos.js";
+import { THEMES, keyFor } from "./photos.js";
 
 const PHOTO_SETTINGS = ["accessKey", "theme", "search"];
 
@@ -32,17 +32,20 @@ export function setupSettings({ popover, settings, onChange, getPhotoState }) {
 
   /** Shows the controls that apply right now: a key first, then themes once it works. */
   function sync() {
-    const hasKey = Boolean(settings.accessKey);
+    const hasKey = Boolean(keyFor(settings));
+    const ownKey = Boolean(settings.accessKey);
     const works = hasKey && !getPhotoState()?.badKey;
     part("key-entry").hidden = works && !editingKey;
     part("key-intro").hidden = hasKey;
     part("key-saved").hidden = !works || editingKey;
+    part("key-source").textContent = ownKey ? "Using your Unsplash key" : "Connected to Unsplash";
+    part("change-key").textContent = ownKey ? "Change key" : "Use my own key";
     part("theme").hidden = !works;
     part("search").hidden = theme.value !== "search";
   }
 
   function showPhotoResult() {
-    const error = settings.accessKey && getPhotoState()?.error;
+    const error = keyFor(settings) && getPhotoState()?.error;
     showStatus(error || "", Boolean(error));
     sync();
   }
@@ -89,7 +92,7 @@ export function setupSettings({ popover, settings, onChange, getPhotoState }) {
       search.focus();
       return;
     }
-    if (settings.accessKey) showStatus("Loading photos…");
+    if (keyFor(settings)) showStatus("Loading photos…");
     await onChange(settings, name);
     if (edit !== latestEdit) return;
     if (name === "accessKey") editingKey = false;

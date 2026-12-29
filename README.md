@@ -31,16 +31,18 @@ To keep it, Mozilla has to sign it, which is free. Get API credentials from
 npx web-ext sign --channel=unlisted -s dist/firefox --api-key=YOUR_KEY --api-secret=YOUR_SECRET
 ```
 
-## Get more photos
+## Photos
 
-You start with a small set of photos. For an endless supply, use a free Unsplash key:
+Released versions come with an Unsplash key, so there's nothing to set up. Pick a theme or search for
+your own in settings (bottom right).
 
-1. Sign in at [unsplash.com/oauth/applications](https://unsplash.com/oauth/applications) and create an application.
-2. Copy its **Access Key**. You don't need the Secret Key.
-3. On the new tab page, open settings (bottom right) and paste it in.
+If you build it yourself there's no key, and you see a small starter set. Create an application at
+[unsplash.com/oauth/applications](https://unsplash.com/oauth/applications), copy its **Access Key** (not
+the Secret Key), and either paste it into settings or build it in:
 
-You can then pick a theme or search for your own. The key is stored only in your browser. Photos are
-fetched 30 at a time, so normal use stays well inside the free limit.
+```bash
+UNSPLASH_ACCESS_KEY=your_access_key npm run build
+```
 
 ## Bookmarks
 
@@ -64,6 +66,11 @@ npm test
 ```
 
 ## Release a new version
+
+The first time, add your Unsplash access key as a repository secret named `UNSPLASH_ACCESS_KEY`, under
+**Settings > Secrets and variables > Actions**. Anyone who downloads a release can read the key inside it,
+and everyone who uses that release shares its hourly limit. New Unsplash applications start at 50
+requests an hour. You can apply to Unsplash for a higher limit.
 
 1. Raise `version` in `package.json` on `main`.
 2. On GitHub, open **Actions**, pick **Release**, and press **Run workflow**.
