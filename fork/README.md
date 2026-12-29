@@ -30,6 +30,7 @@ fixes only arrive when the version in `fork.json` is raised and you run the scri
 | Colours, spacing, what's hidden | `theme.css` |
 | Features that are on or off | `prefs.js` |
 | Colours of Settings and other built-in pages | `pages.css` |
+| Extensions installed on first launch | `extensions.json` |
 | Toolbar buttons and other code | `patches/` |
 | The name, or the Firefox version | `fork.json` |
 | The icon | `icon/` |

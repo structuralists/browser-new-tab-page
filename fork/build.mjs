@@ -153,6 +153,19 @@ try {
   await rm(work, { recursive: true, force: true });
 }
 
+// Extensions to install from Mozilla's add-on site on first launch. They update themselves
+// like any other. "normal_installed" means you can turn them off.
+const extensions = JSON.parse(await readFile(join(here, "extensions.json"), "utf8"));
+await mkdir(join(resources, "distribution"), { recursive: true });
+await writeFile(join(resources, "distribution/policies.json"), JSON.stringify({
+  policies: {
+    ExtensionSettings: Object.fromEntries(Object.entries(extensions).map(([id, page]) => [id, {
+      installation_mode: "normal_installed",
+      install_url: `https://addons.mozilla.org/firefox/downloads/latest/${page}/latest.xpi`,
+    }])),
+  },
+}, null, 2));
+
 await gre.save(join(resources, "omni.ja"));
 await browser.save(join(resources, "browser/omni.ja"));
 

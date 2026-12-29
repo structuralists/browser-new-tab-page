@@ -124,6 +124,19 @@ try {
   const bar = "return document.getElementById('PersonalToolbar').getBoundingClientRect().height > 0";
   check("the bookmarks bar shows on a new tab", await run(bar));
 
+  // These come from Mozilla's site, so give the download a while.
+  const extensions = Object.keys(JSON.parse(await readFile(new URL("extensions.json", import.meta.url), "utf8")));
+  let missing = extensions;
+  for (let tries = 0; missing.length && tries < 30; tries++) {
+    await wait(1000);
+    const active = await run("return WebExtensionPolicy.getActiveExtensions().map((extension) => extension.id)");
+    missing = extensions.filter((id) => !active.includes(id));
+  }
+  check(`the extra extensions are installed and on (${extensions.length})`, missing.length === 0, missing.join(", "));
+  await wait(3000);
+  console.log(`     Tabs open after that: ${(await run("return gBrowser.browsers.map((b) => b.currentURI.spec)")).join(", ")}`);
+  await screenshot("extensions-installed");
+
   const styled = await run('return getComputedStyle(document.documentElement).getPropertyValue("--fork-frame") !== ""');
   check("our styles are loaded", styled);
 
